@@ -1,5 +1,5 @@
 /* Apéro : page « réseau d'abord » (mise à jour dès l'ouverture), copie locale hors ligne ou si le réseau est lent. */
-const CACHE = 'apero-2.2';
+const CACHE = 'apero-2.3';
 const PAGE = './index.html';
 const ASSETS = ['./', PAGE, './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'];
 const SLOW = 3000;
