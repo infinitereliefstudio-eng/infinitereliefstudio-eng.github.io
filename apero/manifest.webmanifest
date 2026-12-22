@@ -1,7 +1,7 @@
 {
   "name": "Apéro — Mini-jeux de soirée",
   "short_name": "Apéro",
-  "description": "Quatre mini-jeux de soirée à jouer entre amis : Je n'ai jamais, L'Imposteur, Mot interdit et Alcolo.",
+  "description": "Cinq mini-jeux de soirée à jouer entre amis : Je n'ai jamais, L'Imposteur, Mot interdit, Alcolo et Trio infernal.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
