@@ -1,0 +1,26 @@
+{
+  "name": "Apéro — Mini-jeux de soirée",
+  "short_name": "Apéro",
+  "description": "Quatre mini-jeux de soirée à jouer entre amis : Je n'ai jamais, L'Imposteur, Mot interdit et Alcolo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#151327",
+  "theme_color": "#151327",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
