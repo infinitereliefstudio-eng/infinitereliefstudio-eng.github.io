@@ -272,6 +272,15 @@ input[type=text]:focus{outline:none; border-color:var(--imp)}
 .gamecard{display:grid; grid-template-columns:42px 1fr; column-gap:12px; align-items:center; padding:15px 18px 15px 22px; margin-top:11px}
 .gamecard .em{grid-row:1 / 3; line-height:1}
 .gamecard h3{margin:0; font-size:21px} .gamecard p{margin-top:2px; line-height:1.35}
+
+/* règles */
+.iconbtn.rules{width:auto; padding:0 14px; font-size:15px; font-weight:700; font-family:inherit}
+.t-how{margin:14px 0 0; padding-left:22px} .t-how li{padding:4px 0; line-height:1.4}
+.t-doc .t-how{font-size:17px; font-weight:600} .t-doc .t-how li{border:0; font-size:17px}
+.t-pts{margin-top:14px} .t-pts div{display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-top:1px solid var(--line)}
+.t-doc .t-pts div{border-color:#d6cff0; font-size:16px} .t-pts b{text-align:right; flex:none; max-width:55%} .t-pts div>b{color:var(--txt)} .t-doc .t-pts div>b{color:inherit}
+.t-h4{margin:22px 0 0; font-size:17px; color:var(--ep,var(--txt))}
+.arb{text-align:left; margin-top:12px} .arb div{padding:4px 0} .arb b{color:var(--txt)}
 </style>
 </head>
 <body>
@@ -282,7 +291,7 @@ input[type=text]:focus{outline:none; border-color:var(--imp)}
 "use strict";
 const DATA = JSON.parse(document.getElementById('game-data').textContent);
 const app = document.getElementById('app');
-const VERSION = '2.1';   // à changer à chaque mise en ligne, avec CACHE dans sw.js
+const VERSION = '2.2';   // à changer à chaque mise en ligne, avec CACHE dans sw.js
 
 /* ---------- utils ---------- */
 const $ = (s,r=document)=>r.querySelector(s);
@@ -385,7 +394,7 @@ function topBar(title, back, onHelp){
   const t=el('div','top');
   const b=el('button','iconbtn','‹'); b.setAttribute('aria-label','Retour'); b.onclick=back;
   t.append(b, el('h2',null,esc(title)));
-  if(onHelp){ const h=el('button','iconbtn','?'); h.setAttribute('aria-label','Comment jouer'); h.onclick=onHelp; t.append(h); }
+  if(onHelp){ const h=el('button','iconbtn rules','Règles'); h.onclick=onHelp; t.append(h); }
   return t;
 }
 
@@ -684,7 +693,7 @@ routes.alc_play=function(){
   const bar=el('div','top'); bar.style.padding='0 16px';
   const back=el('button','iconbtn','‹'); back.onclick=backFn=async()=>{ if(await confirmBox('Quitter la partie en cours ?','Quitter',true)) go('alc'); };
   bar.append(back, el('h2',null,''));
-  const help=el('button','iconbtn','?'); help.onclick=alcHelp; bar.append(help);
+  const help=el('button','iconbtn rules','Règles'); help.onclick=alcHelp; bar.append(help);
   s.append(bar);
   const play=el('div','jnj-play'); s.append(play); app.append(s);
 
@@ -744,7 +753,7 @@ routes.imp=function(){
   app.innerHTML='';
   const s=el('div','screen');
   s.append(topBar('L\'Imposteur', ()=>go('home'), ()=>helpBox('L\'Imposteur',
-    '<p>Tout le monde reçoit le même mot… sauf un <b>imposteur</b>, qui reçoit un mot proche mais différent. Personne ne sait qui.</p>'+
+    '<p>De 3 à 12 joueurs. Tout le monde reçoit le même mot… sauf un <b>imposteur</b>, qui reçoit un mot proche mais différent. Personne ne sait qui.</p>'+
     '<p>Le téléphone passe de main en main : chacun <b>maintient appuyé</b> pour lire son mot en secret, puis le repasse.</p>'+
     '<p>À tour de rôle, chacun donne un indice sur son mot sans le dire. Le but : repérer l\'intrus… et pour l\'imposteur, se fondre dans la masse.</p>'+
     '<p>Après le débat, passez au <b>vote</b> : désignez une personne. Si c\'est l\'imposteur, le groupe gagne. Sinon elle est éliminée et on continue avec un joueur de moins. Si l\'imposteur survit jusqu\'à deux joueurs, il l\'emporte.</p>')));
@@ -1007,14 +1016,17 @@ const MOT={
   setCurrent(g){ if(g) store.set('mot.current', g); else store.del('mot.current'); },
 };
 
-routes.mot=function(){
-  app.innerHTML='';
-  const s=el('div','screen');
-  s.append(topBar('Mot interdit', ()=>go('home'), ()=>helpBox('Mot interdit',
+function motHelp(){ helpBox('Mot interdit',
+    '<p>À partir de 4 joueurs.</p>'+
     '<p>Deux équipes s\'affrontent. À chaque tour, un joueur fait deviner des mots à son équipe avant la fin du chrono, <b>sans utiliser</b> les 4 mots interdits affichés.</p>'+
     '<p>Un arbitre de l\'équipe adverse tient le téléphone et surveille : <b>Trouvé</b> (+1 point), <b>Passer</b> (mot suivant, sans point), <b>Interdit</b> (un mot tabou a été prononcé : aucun point, ou −1 si vous activez la pénalité).</p>'+
     '<p>La <b>durée d\'un tour</b> se règle avant la partie, de 30 secondes à 2 minutes. Le bouton <b>Pause</b> arrête le chrono et cache le mot. À la fin du tour, une erreur se corrige dans la liste des mots.</p>'+
-    '<p>Les joueurs et les arbitres tournent automatiquement. En cas d\'égalité, une manche décisive départage. L\'historique et les scores restent enregistrés.</p>')));
+    '<p>Les joueurs et les arbitres tournent automatiquement. En cas d\'égalité, une manche décisive départage. L\'historique et les scores restent enregistrés.</p>'); }
+
+routes.mot=function(){
+  app.innerHTML='';
+  const s=el('div','screen');
+  s.append(topBar('Mot interdit', ()=>go('home'), motHelp));
 
   const cur=MOT.current();
   if(cur && !cur.finished){
@@ -1046,7 +1058,7 @@ routes.mot=function(){
 routes.mot_setup=function(){
   app.innerHTML='';
   const s=el('div','screen');
-  s.append(topBar('Nouvelle partie', ()=>go('mot')));
+  s.append(topBar('Nouvelle partie', ()=>go('mot'), motHelp));
   let teams=MOT.syncTeams();
 
   s.append(el('div','section-label','Joueurs'));
@@ -1219,7 +1231,8 @@ routes.mot_turn=function(){
   n.innerHTML='<div class="team-tag">Tour '+(g.turnIndex+1)+' / '+g.turns.length+' · '+motDur(g)+' s</div>'+
     '<h2 style="font-size:22px;margin-top:8px"><span style="color:var(--mot)">'+esc(turn.guesser)+'</span> fait deviner</h2>'+
     '<p class="muted">pour '+esc(team.name)+'</p>'+
-    '<div style="margin-top:16px" class="notice">📱 Donnez le téléphone à l\'arbitre<br><b>'+esc(turn.ref)+'</b> ('+esc(g.teams[oppKey].name)+')<br><span class="dim">Placez-vous pour que l\'équipe qui devine ne voie pas l\'écran.</span></div>';
+    '<div style="margin-top:16px" class="notice">📱 Donnez le téléphone à l\'arbitre<br><b>'+esc(turn.ref)+'</b> ('+esc(g.teams[oppKey].name)+')<br><span class="dim">Placez-vous pour que l\'équipe qui devine ne voie pas l\'écran.</span></div>'+
+    (g.turnIndex<2?'<div class="notice arb"><b>'+esc(turn.ref)+', ton rôle d\'arbitre</b><div><b>Trouvé</b> : le mot est deviné, +1 point.</div><div><b>Passer</b> : on change de mot, sans point.</div><div><b>Interdit</b> : un mot de la liste rouge a été dit, '+(motPen(g)?'−1 point':'aucun point')+'.</div></div>':'');
   s.append(n);
   const foot=el('div','footer stack');
   const startBtn=el('button','btn mot big','Commencer le tour');
@@ -1542,16 +1555,26 @@ routes.mot_history=function(){
    Les points sont enregistrés avant d'afficher le résultat d'une manche.
 ================================================================== */
 const TRI={
+  /* how : déroulé, pts : barème. Affichés dans les règles et à la première manche de chaque épreuve. */
   EPS:{
-    int:{n:'Interrogatoire', d:'Une question sur l\'un de vous. Les deux autres devinent sa réponse.'},
-    tem:{n:'Témoins raccord', d:'Deux témoins répondent en même temps. Le troisième parie sur leur accord.'},
-    fau:{n:'Faux témoignage', d:'Raconter une histoire, vraie ou inventée : l\'appli décide.'},
-    ver:{n:'Verdict', d:'Qui de vous trois… ? Vote secret, coupable désigné.'},
+    int:{n:'Interrogatoire', d:'Une question sur l\'un de vous. Les deux autres devinent sa réponse.',
+      how:['Le joueur visé répond en secret à une question sur lui.','Les deux autres devinent sa réponse, chacun de son côté.','L\'appli révèle tout.'],
+      pts:[['Les deux trouvent','1 point chacun'],['Un seul trouve','2 points'],['Joueur visé','0, inutile de mentir']]},
+    tem:{n:'Témoins raccord', d:'Deux témoins répondent en même temps. Le troisième parie sur leur accord.',
+      how:['Le joueur visé lit la question en secret et parie : les deux autres diront-ils la même chose ?','Il la lit à voix haute et lance le décompte. À « Parlez ! », les deux témoins répondent ensemble.','Vous jugez à trois si les réponses sont raccord.'],
+      pts:[['Réponses raccord','2 points par témoin'],['Pari gagné','1 point']]},
+    fau:{n:'Faux témoignage', d:'Raconter une histoire, vraie ou inventée : l\'appli décide.',
+      how:['L\'appli dit en secret au conteur s\'il doit dire la vérité ou tout inventer.','Il raconte. Les deux autres peuvent poser des questions.','Ils votent ensuite en secret : vrai ou inventé ?'],
+      pts:[['Voir juste','1 point'],['Conteur, par personne trompée','1 point']]},
+    ver:{n:'Verdict', d:'Qui de vous trois… ? Vote secret, coupable désigné.',
+      how:['Chacun vote en secret pour l\'un de vous trois. On peut voter pour soi.','Avec deux voix ou plus, le coupable est désigné. Une voix chacun : non-lieu.'],
+      pts:[['Voter pour le coupable','1 point'],['Coupable qui a voté pour soi','2 points']]},
   },
+  rules(k){ const e=TRI.EPS[k]; return '<ol class="t-how">'+e.how.map(x=>'<li>'+triSp(x)+'</li>').join('')+'</ol><div class="t-pts">'+e.pts.map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div>'; },
   COL:['#6db4ff','#ff9ec4','#ffd45e'],
   players(){ return PL.active('tri'); },
   opts(){
-    const o=Object.assign({eps:Object.keys(TRI.EPS), cats:DATA.tri.catList.map(c=>c.slug), ton:'mix', len:12, stake:'peines', x2:true, time:0, sound:true}, store.get('tri.opts',{}));
+    const o=Object.assign({eps:Object.keys(TRI.EPS), cats:DATA.tri.catList.map(c=>c.slug), ton:'mix', len:12, stake:'peines', x2:true, time:0, sound:true, tuto:true}, store.get('tri.opts',{}));
     return o;
   },
   setOpt(k,v){ const o=TRI.opts(); o[k]=v; store.set('tri.opts',o); },
@@ -1625,12 +1648,11 @@ routes.tri=function(){
   app.innerHTML='';
   const s=el('div','screen'), o=TRI.opts();
   s.append(topBar('Trio infernal', ()=>go('home'), ()=>helpBox('Trio infernal',
-    '<p>Un jeu pour <b>trois personnes qui se connaissent bien</b>. À chaque manche, l\'un de vous est sur la sellette.</p>'+
-    '<p><b>Interrogatoire.</b> Une question porte sur un joueur. Il répond en secret, les deux autres devinent. Trouvé : 1 point. Trouvé en étant seul à trouver : 2 points. Le joueur visé ne marque rien, donc aucun intérêt à mentir.</p>'+
-    '<p><b>Témoins raccord.</b> Deux joueurs répondent à voix haute, en même temps, à une question sur le troisième. S\'ils disent la même chose : 2 points chacun. Le troisième gagne 1 point si son pari est bon.</p>'+
-    '<p><b>Faux témoignage.</b> L\'appli dit en secret au conteur s\'il doit dire vrai ou inventer. 1 point par personne trompée, 1 point pour qui voit juste.</p>'+
-    '<p><b>Verdict.</b> Vote secret, y compris pour soi. Au moins deux voix : coupable. 1 point si vous avez voté pour le coupable, et 1 de plus si le coupable s\'est désigné.</p>'+
-    '<p>Une question ne passe pas ? « Autre question », sans avoir à se justifier.</p>')));
+    '<p>Un jeu pour <b>trois personnes qui se connaissent bien</b>. À chaque manche, l\'un de vous est visé. Un seul téléphone passe de main en main : l\'appli dit toujours à qui le donner. Le plus de points à la fin gagne.</p>'+
+    Object.keys(TRI.EPS).map(k=>'<h4 class="t-h4 t-'+k+'">'+TRI.EPS[k].n+'</h4>'+TRI.rules(k)).join('')+
+    '<h4 class="t-h4">Gage ou gorgée</h4><p>Selon vos réglages, il tombe sur la personne qui est seule à se tromper, qui perd son pari, dont l\'histoire ne trompe personne, ou que vous désignez à l\'unanimité.</p>'+
+    '<h4 class="t-h4">Dernier tour de table</h4><p>Les trois dernières manches comptent double, sauf si vous l\'avez désactivé.</p>'+
+    '<h4 class="t-h4">Une question gêne ?</h4><p>« Autre question » la remplace, sans avoir à se justifier.</p>')));
 
   const cur=TRI.current();
   if(cur){
@@ -1673,6 +1695,7 @@ routes.tri=function(){
   seg('En cas de faux pas','stake',[['rien','Rien'],['peines','Un gage'],['gorgee','Une gorgée']],'tight');
   seg('Dernier tour de table','x2',[[true,'Points doublés'],[false,'Normal']]);
   seg('Temps pour raconter son histoire','time',[[0,'Libre'],[60,'60 s'],[90,'90 s']]);
+  seg('Expliquer chaque épreuve à sa première manche','tuto',[[true,'Oui'],[false,'Non, on connaît']]);
   seg('Sons','sound',[[true,'Activés'],[false,'Désactivés']]);
 
   const note=el('p','dim'); note.style.marginTop='16px'; s.append(note);
@@ -1719,6 +1742,7 @@ routes.tri_play=function(){
     const s=el('div','screen t-scr t-'+r.type);
     const top=el('div','top'), b=el('button','iconbtn','‹'); b.setAttribute('aria-label','Quitter'); b.onclick=quit;
     top.append(b, el('div','t-prog',g.rounds.map((x,i)=>'<i class="'+(i<g.i?'done':i===g.i?'cur':'')+(g.o.x2&&i>=g.rounds.length-3?' x2':'')+'"></i>').join('')));
+    const h=el('button','iconbtn rules','Règles'); h.onclick=()=>helpBox(ep.n, TRI.rules(r.type)); top.append(h);
     s.append(top, ...kids); app.append(s); window.scrollTo(0,0);
     return s;
   }
@@ -1896,8 +1920,13 @@ routes.tri_play=function(){
         show(){ [...list.children].forEach((x,i)=>x.classList.add(g.players[i]===D?'good':'off')); }});
     }
   }
+  /* première manche de cette épreuve : on explique avant de jouer */
+  function intro(){
+    const d=el('div','t-doc','<div class="tab">Nouvelle épreuve</div><div class="q big">'+ep.n+'</div>'+TRI.rules(r.type));
+    scr(d, el('p','t-lead','Lisez à voix haute, puis lancez-vous.'), el('div','grow'), foot(btn('Compris, on joue',()=>{ (g.told||(g.told=[])).push(r.type); TRI.setCurrent(g); begin(); })));
+  }
   function begin(){ ({int:playInt,tem:playTem,fau:playFau,ver:playVer})[r.type](); }
-  begin();
+  if(g.o.tuto && !(g.told||[]).includes(r.type)) intro(); else begin();
 };
 
 /* ---------- fin ---------- */
