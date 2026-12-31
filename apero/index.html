@@ -429,7 +429,7 @@ input[type=text]:focus{outline:none; border-color:var(--imp)}
 "use strict";
 const DATA = JSON.parse(document.getElementById('game-data').textContent);
 const app = document.getElementById('app');
-const VERSION = '4.0';   // à changer à chaque mise en ligne, avec CACHE dans sw.js
+const VERSION = '4.1';   // à changer à chaque mise en ligne, avec CACHE dans sw.js
 
 /* ---------- utils ---------- */
 const $ = (s,r=document)=>r.querySelector(s);
@@ -635,7 +635,7 @@ routes.home=function(){
 
   const f=el('div'); f.style.marginTop='auto';
   const info=el('p','dim'); info.style.textAlign='center'; info.style.padding='20px 0 6px';
-  info.innerHTML='Hors ligne · aucune donnée envoyée · tout reste sur ce téléphone<br><span style="font-size:12.5px;color:var(--muted2)">Version '+VERSION+'</span>';
+  info.innerHTML='Tout reste sur ce téléphone, sauf si vous jouez avec un téléphone chacun. Le reste marche sans réseau.<br><span style="font-size:12.5px;color:var(--muted2)">Version '+VERSION+'</span>';
   f.append(info);
   s.append(f);
   app.append(s);
